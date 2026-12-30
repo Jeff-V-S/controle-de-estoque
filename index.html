@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Controle de estoque</title>
+<meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="logo.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Saira+Stencil+One&display=swap">
+<link rel="stylesheet" href="estilo.css"></head><body>
+<div id="login" hidden><form><img src="logo.png" alt="Masitech"><h1>Controle de estoque</h1>
+<div class="g"><label class="f">Seu nome<input name="nome" required maxlength="40" autocomplete="name"></label><label class="f">Senha<input name="senha" type="password" required autocomplete="current-password"></label></div>
+<p class="erro" role="alert"></p><button class="p" style="width:100%">Entrar</button></form></div>
+<p id="carga" class="w mut" style="padding-top:30px">Carregando o estoque…</p>
+<div id="app" hidden>
+<header><div class="w"><div class="topo"><img src="logo.png" alt="Masitech"><h1>Controle de estoque</h1><div class="eu"><span id="nomeEu"></span><button class="t" data-a="sair">Sair</button></div></div>
+<nav aria-label="Telas"><a href="#estoque">Estoque</a><a href="#comprar">Comprar<b id="nCom" hidden></b></a><a href="#relatorio">Relatório</a><a href="#historico">Histórico</a></nav></div></header>
+<main class="w">
+<section id="v-estoque"><div class="acoes"><button class="s" data-a="mov" data-t="saida">Dar saída</button><button class="p" data-a="mov" data-t="entrada">Dar entrada</button></div>
+<div id="figs" role="group" aria-label="Categorias"></div><div class="filtro" style="grid-template-columns:repeat(2,minmax(0,1fr))"><label>Buscar<input id="eB" type="search" placeholder="Disco de corte, luva…"></label><label>Mostrar<select id="eS"><option value="">Todos os itens</option><option value="b">Só estoque baixo</option></select></label></div>
+<div class="row l2"><button class="t" data-a="item">Cadastrar item</button><button class="t" data-a="lote">Cadastrar vários de uma vez</button></div><div id="eL"></div></section>
+<section id="v-comprar"><div class="row sep"><h2>Lista de compras</h2><button data-a="copiar" id="bCop">Copiar para o WhatsApp</button></div><div id="cL"></div></section>
+<section id="v-relatorio"><div class="row sep"><h2 id="rT"></h2><div class="row np"><button data-a="csvR">Baixar planilha</button><button data-a="imprimir">Imprimir</button></div></div>
+<div class="filtro np"><label>Mês<input id="rM" type="month"></label><label>Separar por<select id="rG"><option value="obra">Obra ou cliente</option><option value="cat">Categoria</option><option value="para">Quem retirou</option><option value="tudo">Movimento de cada item</option></select></label></div><div id="rL"></div></section>
+<section id="v-historico"><div class="row sep"><h2>Histórico</h2><button data-a="csvH">Baixar planilha</button></div><label style="max-width:440px">Buscar<input id="hB" type="search" placeholder="Item, obra ou nome"></label><div id="hL" style="margin-top:10px"></div><button data-a="hMais" id="hMais" style="margin-top:16px">Mostrar mais</button></section>
+</main></div>
+
+<dialog id="dM" aria-labelledby="dMT"><form><h2 id="dMT">Lançar</h2>
+<div class="tip" role="radiogroup" aria-label="Tipo" style="margin-top:14px"><label><input type="radio" name="tipo" value="saida"><span>Saída</span></label><label><input type="radio" name="tipo" value="entrada"><span>Entrada</span></label><label><input type="radio" name="tipo" value="devolucao"><span>Devolução</span></label></div>
+<div class="g"><label class="f">Item<select name="prod" required></select></label><p class="f mut" id="mSal" style="margin:-8px 0 0"></p>
+<label>Quantidade<input name="q" required inputmode="decimal" autocomplete="off"></label><label>Data<input name="dia" type="date" required></label>
+<label class="f" data-so="obra"><span>Obra ou cliente</span><input name="obra" list="lO" maxlength="80" autocomplete="off" placeholder="MRV, uso interno…"></label>
+<label class="f" data-so="obra"><span id="mPara">Quem retirou</span><input name="para" list="lP" maxlength="60" autocomplete="off"></label>
+<label class="f">Observação (opcional)<input name="obs" maxlength="200" autocomplete="off"></label></div>
+<p class="erro" role="alert"></p><div class="row"><button class="p">Salvar</button><button type="button" class="t" data-a="fecha">Cancelar</button></div></form></dialog>
+
+<dialog id="dI" aria-labelledby="dIT"><form><h2 id="dIT">Cadastrar item</h2><div class="g">
+<label class="f">Nome<input name="nome" required maxlength="100" autocomplete="off" placeholder="Disco de corte 7&quot;"></label>
+<label>Categoria<select name="cat" class="lc"></select></label><label>Unidade<select name="un" class="lu"></select></label>
+<label id="iQ"><span>Quantidade hoje</span><input name="q" required inputmode="decimal" autocomplete="off"></label><label>Avisar quando chegar em<input name="min" required inputmode="decimal" autocomplete="off"></label></div>
+<p class="erro" role="alert"></p><div class="row"><button class="p">Salvar</button><button type="button" class="t" data-a="fecha">Cancelar</button><button type="button" class="t" id="iT" data-a="tirar" style="margin-left:auto">Tirar da lista</button></div></form></dialog>
+
+<dialog id="dL" aria-labelledby="dLT"><form><h2 id="dLT">Cadastrar vários de uma vez</h2><p class="mut" style="margin:8px 0 0">Um item por linha: nome; quantidade; aviso. Também dá para colar três colunas do Excel.</p>
+<div class="g"><label>Categoria<select name="cat" class="lc"></select></label><label>Unidade<select name="un" class="lu"></select></label>
+<label class="f">Itens<textarea name="tx" required placeholder="Disco de corte 7&quot;; 40; 10&#10;Disco flap 4.1/2&quot;; 15; 5"></textarea></label></div>
+<p class="erro" role="alert"></p><div class="row"><button class="p">Cadastrar</button><button type="button" class="t" data-a="fecha">Cancelar</button></div></form></dialog>
+<datalist id="lO"></datalist><datalist id="lP"></datalist><div id="toast" role="status" hidden></div>
+<script src="app.js"></script></body></html>
